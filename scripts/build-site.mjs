@@ -5,8 +5,8 @@ import { brandIntroductions, guides, journalPage, locationPages } from "../conte
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = "https://www.chronotomi.com";
-const HTML_PAGES = ["index.html", "advisory.html", "about.html", "logistics.html", "privacy.html", "terms.html", "manage.html"];
-const PUBLIC_FILES = ["styles.css", "script.js", "manage.js", "watches.json", "site.json"];
+const HTML_PAGES = ["index.html", "advisory.html", "about.html", "logistics.html", "privacy.html", "terms.html"];
+const PUBLIC_FILES = ["styles.css", "script.js", "watches.json", "site.json"];
 const STATIC_ROUTES = [
   ["/advisory", "advisory.html"],
   ["/about", "about.html"],

@@ -5,7 +5,6 @@ Chronotomi is a luxury watch advisory and curation web application built with va
 ## Key Files & Architecture
 - `index.html`: Main landing and showcase page.
 - `advisory.html`, `logistics.html`, `about.html`: Primary content pages.
-- `manage.html`, `manage.js`: Inventory management interface.
 - `watches.json`, `watches.js`: Catalog data and data helper routines.
 - `script.js`, `styles.css`: Core interactivity, animations, and global styling.
 

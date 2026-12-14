@@ -593,17 +593,6 @@ function inspectVercelConfig(vercel) {
     if (matches.length !== 1) addFailure("VERCEL_REDIRECT_COUNT", `vercel.json must contain exactly one redirect for ${source}`, { file: "vercel.json", source, count: matches.length });
     else if (matches[0].destination !== destination || matches[0].permanent !== true) addFailure("VERCEL_REDIRECT_CONTRACT", `vercel.json redirect ${source} must permanently target ${destination}`, { file: "vercel.json", source, expectedDestination: destination, found: matches[0] });
   }
-
-  const manageRules = (Array.isArray(vercel.headers) ? vercel.headers : []).filter((rule) => rule?.source === "/manage");
-  if (manageRules.length !== 1) addFailure("VERCEL_MANAGE_HEADER_RULE", "vercel.json must contain exactly one /manage header rule", { file: "vercel.json", count: manageRules.length });
-  else {
-    const robotsHeaders = (Array.isArray(manageRules[0].headers) ? manageRules[0].headers : []).filter((header) => String(header?.key ?? "").toLowerCase() === "x-robots-tag");
-    if (robotsHeaders.length !== 1) addFailure("VERCEL_MANAGE_ROBOTS_HEADER", "/manage must contain exactly one X-Robots-Tag header", { file: "vercel.json", count: robotsHeaders.length });
-    else {
-      const directives = new Set(String(robotsHeaders[0].value ?? "").toLowerCase().split(",").map((value) => value.trim()).filter(Boolean));
-      for (const directive of ["noindex", "nofollow", "noarchive"]) if (!directives.has(directive)) addFailure("VERCEL_MANAGE_ROBOTS_DIRECTIVE", `/manage X-Robots-Tag must contain ${directive}`, { file: "vercel.json", directive, found: robotsHeaders[0].value });
-    }
-  }
 }
 
 function inspectHtml(route, html, label, context = {}) {
@@ -1156,6 +1145,14 @@ function main() {
   if (expectedRoutes.length !== 52) addFailure("CANONICAL_ROUTE_COUNT", `Expected exactly 52 canonical routes; found ${expectedRoutes.length}`, { expected: 52, found: expectedRoutes.length });
 
   const hasDist = fs.existsSync(distRoot) && fs.statSync(distRoot).isDirectory();
+  if (hasDist && !options.sourceOnly) {
+    for (const name of ["manage", "manage.html", "manage.js"]) {
+      const outputPath = path.join(distRoot, name);
+      if (!fs.existsSync(outputPath)) continue;
+      const file = path.relative(root, outputPath);
+      addFailure("REMOVED_MANAGE_OUTPUT", `Generated output still contains ${file}`, { file });
+    }
+  }
   const context = {
     site,
     generatedOutput: hasDist && !options.sourceOnly,
