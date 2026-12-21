@@ -2,6 +2,8 @@
   const cookieName = "chronotomi_consent_v1";
   const cookieLifetime = 180 * 24 * 60 * 60;
   const isPolicyPage = document.body.hasAttribute("data-cookie-policy");
+  const preloader = document.getElementById("preloader");
+  let preloaderReady = !preloader;
   let temporaryChoice = null;
   let analyticsRequested = false;
   let settingsTrigger = null;
@@ -129,8 +131,33 @@
     const choice = readChoice();
     applyAnalyticsChoice(choice);
 
-    if (!choice && !isPolicyPage) openDialog();
+    if (!choice && !isPolicyPage && preloaderReady) openDialog();
     if (choice && dialog.open && !settingsTrigger) closeDialog();
+  }
+
+  function watchPreloader() {
+    const observer = new MutationObserver(checkPreloader);
+
+    function checkPreloader() {
+      const { display, visibility } = getComputedStyle(preloader);
+      // The preloader's visibility transition keeps it visible until the fade ends.
+      if (display !== "none" && visibility !== "hidden") return;
+
+      preloaderReady = true;
+      observer.disconnect();
+      preloader.removeEventListener("transitionend", onTransitionFinished);
+      preloader.removeEventListener("transitioncancel", onTransitionFinished);
+      syncChoice();
+    }
+
+    function onTransitionFinished(event) {
+      if (event.target === preloader) checkPreloader();
+    }
+
+    observer.observe(preloader, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
+    preloader.addEventListener("transitionend", onTransitionFinished);
+    preloader.addEventListener("transitioncancel", onTransitionFinished);
+    checkPreloader();
   }
 
   dialog.querySelectorAll(".cookie-consent__choice").forEach((button) => {
@@ -168,5 +195,6 @@
 
   window.addEventListener("pageshow", syncChoice);
   window.addEventListener("focus", syncChoice);
+  if (preloader && !isPolicyPage) watchPreloader();
   syncChoice();
 })();
