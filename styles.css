@@ -27,7 +27,6 @@
 
 html {
   scroll-behavior: smooth;
-  scrollbar-gutter: stable;
   background-color: var(--bg);
 }
 
@@ -2582,8 +2581,12 @@ span.text-mask {
 }
 
 /* Cookie preferences */
-html:has(.cookie-consent[open]) {
-  overflow: hidden;
+html {
+  scroll-padding-bottom: var(--cookie-consent-height, 0px);
+}
+
+body {
+  padding-bottom: var(--cookie-consent-height, 0px);
 }
 
 #cookies {
@@ -2592,6 +2595,7 @@ html:has(.cookie-consent[open]) {
 
 .cookie-consent {
   position: fixed;
+  z-index: 80;
   inset: auto 0 0;
   width: 100%;
   max-width: none;
@@ -2606,11 +2610,11 @@ html:has(.cookie-consent[open]) {
   color: var(--text);
 }
 
-.cookie-consent[open] {
+.cookie-consent:not([hidden]) {
   animation: cookie-consent-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.cookie-consent[open].is-closing {
+.cookie-consent:not([hidden]).is-closing {
   animation: cookie-consent-exit 250ms ease-in both;
 }
 
@@ -2622,10 +2626,6 @@ html:has(.cookie-consent[open]) {
 @keyframes cookie-consent-exit {
   from { transform: var(--cookie-consent-exit-from, translateY(0)); }
   to { transform: translateY(100%); }
-}
-
-.cookie-consent::backdrop {
-  background: transparent;
 }
 
 .cookie-consent__content {
@@ -2708,8 +2708,8 @@ html:has(.cookie-consent[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cookie-consent[open],
-  .cookie-consent[open].is-closing {
+  .cookie-consent:not([hidden]),
+  .cookie-consent:not([hidden]).is-closing {
     animation: none;
   }
 }

@@ -1,21 +1,23 @@
 (() => {
   const cookieName = "chronotomi_consent_v1";
   const cookieLifetime = 180 * 24 * 60 * 60;
-  const isPolicyPage = document.body.hasAttribute("data-cookie-policy");
   const preloader = document.getElementById("preloader");
+  const settingsButtons = document.querySelectorAll("[data-cookie-settings]");
   let preloaderReady = !preloader;
   let temporaryChoice = null;
   let analyticsRequested = false;
   let settingsTrigger = null;
 
-  const dialog = document.createElement("dialog");
-  dialog.className = "cookie-consent";
-  dialog.setAttribute("aria-labelledby", "cookie-consent-title");
-  dialog.setAttribute("aria-describedby", "cookie-consent-description");
-  dialog.innerHTML = `
+  const bar = document.createElement("section");
+  bar.id = "cookie-consent";
+  bar.className = "cookie-consent";
+  bar.hidden = true;
+  bar.setAttribute("aria-labelledby", "cookie-consent-title");
+  bar.setAttribute("aria-describedby", "cookie-consent-description");
+  bar.innerHTML = `
     <div class="cookie-consent__content">
       <div class="cookie-consent__message">
-        <h2 id="cookie-consent-title" class="cookie-consent__title" tabindex="-1" autofocus>Cookie settings</h2>
+        <h2 id="cookie-consent-title" class="cookie-consent__title" tabindex="-1">Cookie settings</h2>
         <p id="cookie-consent-description" class="cookie-consent__description">
           We use a cookie to remember your choice. Analytics runs only if you agree.
         </p>
@@ -26,7 +28,11 @@
         <button class="cookie-consent__choice" type="button" value="accepted">Accept analytics</button>
       </div>
     </div>`;
-  document.body.append(dialog);
+  document.body.append(bar);
+
+  const heightProperty = "--cookie-consent-height";
+  const rootStyle = document.documentElement.style;
+  const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(updateBarHeight) : null;
 
   function validChoice(value) {
     return value === "accepted" || value === "rejected" ? value : null;
@@ -105,34 +111,52 @@
     }
   }
 
-  function openDialog(trigger = null) {
-    if (dialog.open) return;
-    settingsTrigger = trigger;
-    dialog.showModal();
+  function updateBarHeight() {
+    if (!bar.hidden) rootStyle.setProperty(heightProperty, `${bar.offsetHeight}px`);
   }
 
-  async function closeDialog() {
-    if (!dialog.open || dialog.classList.contains("is-closing")) return;
+  function openBar(trigger = null) {
+    if (bar.classList.contains("is-closing")) return;
+    if (bar.hidden) {
+      bar.hidden = false;
+      updateBarHeight();
+      resizeObserver?.observe(bar, { box: "border-box" });
+      settingsButtons.forEach((button) => button.setAttribute("aria-expanded", "true"));
+    }
+    if (trigger) {
+      settingsTrigger = trigger;
+      bar.querySelector(".cookie-consent__title").focus({ preventScroll: true });
+    }
+  }
+
+  async function closeBar() {
+    if (bar.hidden || bar.classList.contains("is-closing")) return;
 
     // Use the current position if the entrance animation is still running.
-    dialog.style.setProperty("--cookie-consent-exit-from", getComputedStyle(dialog).transform);
-    dialog.classList.add("is-closing");
-    const animations = dialog.getAnimations?.() ?? [];
+    bar.style.setProperty("--cookie-consent-exit-from", getComputedStyle(bar).transform);
+    bar.classList.add("is-closing");
+    const animations = bar.getAnimations?.() ?? [];
     if (animations.length) {
       await Promise.allSettled(animations.map((animation) => animation.finished));
     }
 
-    dialog.close();
-    dialog.classList.remove("is-closing");
-    dialog.style.removeProperty("--cookie-consent-exit-from");
+    const focusTarget = bar.contains(document.activeElement) ? settingsTrigger : null;
+    settingsTrigger = null;
+    bar.hidden = true;
+    bar.classList.remove("is-closing");
+    bar.style.removeProperty("--cookie-consent-exit-from");
+    resizeObserver?.unobserve(bar);
+    rootStyle.removeProperty(heightProperty);
+    settingsButtons.forEach((button) => button.setAttribute("aria-expanded", "false"));
+    focusTarget?.focus({ preventScroll: true });
   }
 
   function syncChoice() {
     const choice = readChoice();
     applyAnalyticsChoice(choice);
 
-    if (!choice && !isPolicyPage && preloaderReady) openDialog();
-    if (choice && dialog.open && !settingsTrigger) closeDialog();
+    if (!choice && preloaderReady) openBar();
+    if (choice && !bar.hidden && !settingsTrigger) closeBar();
   }
 
   function watchPreloader() {
@@ -160,41 +184,31 @@
     checkPreloader();
   }
 
-  dialog.querySelectorAll(".cookie-consent__choice").forEach((button) => {
+  bar.querySelectorAll(".cookie-consent__choice").forEach((button) => {
     button.addEventListener("click", () => {
-      if (dialog.classList.contains("is-closing")) return;
+      if (bar.classList.contains("is-closing")) return;
       saveChoice(button.value);
       applyAnalyticsChoice(button.value);
-      closeDialog();
+      closeBar();
     });
   });
 
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    if (readChoice()) closeDialog();
-  });
-
-  dialog.addEventListener("close", () => {
-    if (dialog.open) return;
-    settingsTrigger?.focus({ preventScroll: true });
-    settingsTrigger = null;
-  });
-
-  dialog.querySelector(".cookie-consent__policy").addEventListener("click", (event) => {
-    if (dialog.classList.contains("is-closing")) {
+  bar.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && settingsTrigger && readChoice()) {
       event.preventDefault();
-    } else if (isPolicyPage) {
-      settingsTrigger = null;
-      dialog.close();
+      closeBar();
     }
   });
 
-  document.querySelectorAll("[data-cookie-settings]").forEach((button) => {
-    button.addEventListener("click", () => openDialog(button));
+  settingsButtons.forEach((button) => {
+    button.setAttribute("aria-controls", bar.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => openBar(button));
   });
 
   window.addEventListener("pageshow", syncChoice);
   window.addEventListener("focus", syncChoice);
-  if (preloader && !isPolicyPage) watchPreloader();
+  if (!resizeObserver) window.addEventListener("resize", updateBarHeight);
+  if (preloader) watchPreloader();
   syncChoice();
 })();
