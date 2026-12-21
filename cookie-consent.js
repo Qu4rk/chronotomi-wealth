@@ -12,11 +12,13 @@
   dialog.setAttribute("aria-describedby", "cookie-consent-description");
   dialog.innerHTML = `
     <div class="cookie-consent__content">
-      <h2 id="cookie-consent-title" class="cookie-consent__title" tabindex="-1" autofocus>Cookie settings</h2>
-      <p id="cookie-consent-description" class="cookie-consent__description">
-        A cookie remembers your choice. If you agree, we use analytics to understand how visitors use Chronotomi. You can change your choice in the footer.
-      </p>
-      <a class="cookie-consent__policy" href="/privacy#cookies">Read our cookie policy</a>
+      <div class="cookie-consent__message">
+        <h2 id="cookie-consent-title" class="cookie-consent__title" tabindex="-1" autofocus>Cookie settings</h2>
+        <p id="cookie-consent-description" class="cookie-consent__description">
+          We use a cookie to remember your choice. Analytics runs only if you agree.
+        </p>
+        <a class="cookie-consent__policy" href="/privacy#cookies">Read our cookie policy</a>
+      </div>
       <div class="cookie-consent__actions">
         <button class="cookie-consent__choice" type="button" value="rejected">Reject analytics</button>
         <button class="cookie-consent__choice" type="button" value="accepted">Accept analytics</button>
@@ -107,24 +109,42 @@
     dialog.showModal();
   }
 
+  async function closeDialog() {
+    if (!dialog.open || dialog.classList.contains("is-closing")) return;
+
+    // Use the current position if the entrance animation is still running.
+    dialog.style.setProperty("--cookie-consent-exit-from", getComputedStyle(dialog).transform);
+    dialog.classList.add("is-closing");
+    const animations = dialog.getAnimations?.() ?? [];
+    if (animations.length) {
+      await Promise.allSettled(animations.map((animation) => animation.finished));
+    }
+
+    dialog.close();
+    dialog.classList.remove("is-closing");
+    dialog.style.removeProperty("--cookie-consent-exit-from");
+  }
+
   function syncChoice() {
     const choice = readChoice();
     applyAnalyticsChoice(choice);
 
     if (!choice && !isPolicyPage) openDialog();
-    if (choice && dialog.open && !settingsTrigger) dialog.close();
+    if (choice && dialog.open && !settingsTrigger) closeDialog();
   }
 
   dialog.querySelectorAll(".cookie-consent__choice").forEach((button) => {
     button.addEventListener("click", () => {
+      if (dialog.classList.contains("is-closing")) return;
       saveChoice(button.value);
       applyAnalyticsChoice(button.value);
-      dialog.close();
+      closeDialog();
     });
   });
 
   dialog.addEventListener("cancel", (event) => {
-    if (!readChoice()) event.preventDefault();
+    event.preventDefault();
+    if (readChoice()) closeDialog();
   });
 
   dialog.addEventListener("close", () => {
@@ -133,12 +153,14 @@
     settingsTrigger = null;
   });
 
-  if (isPolicyPage) {
-    dialog.querySelector(".cookie-consent__policy").addEventListener("click", () => {
+  dialog.querySelector(".cookie-consent__policy").addEventListener("click", (event) => {
+    if (dialog.classList.contains("is-closing")) {
+      event.preventDefault();
+    } else if (isPolicyPage) {
       settingsTrigger = null;
       dialog.close();
-    });
-  }
+    }
+  });
 
   document.querySelectorAll("[data-cookie-settings]").forEach((button) => {
     button.addEventListener("click", () => openDialog(button));
