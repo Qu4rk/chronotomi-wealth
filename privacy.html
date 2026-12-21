@@ -21,13 +21,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=70" />
+    <link rel="stylesheet" href="styles.css?v=72" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=4" />
   <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png?v=4" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png?v=4" />
   <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png?v=4" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4" />
-    <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+    <script src="/cookie-consent.js?v=1" defer></script>
     <style>
       .policy-layout {
         max-width: 800px;
@@ -59,7 +59,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-cookie-policy>
     <header class="site-header" id="site-header">
       <a class="brand" href="/" aria-label="Chronotomi Wealth home">
         <img class="brand-mark" src="assets/logo_transparent.png" alt="Chronotomi Wealth" />
@@ -90,7 +90,7 @@
       <p>At Chronotomi Wealth LTD ("we," "us," or "our"), headquartered in Cyprus, we understand that confidentiality is the cornerstone of our relationship with our clients. This Privacy & Discretion Policy explains how we collect, use, and protect your personal information when you visit our website or engage our luxury asset and wealth advisory services.</p>
 
       <h2>2. Data Collection</h2>
-      <p>We collect information strictly necessary to provide our bespoke services. This includes:</p>
+      <p>We collect the following information to provide our services and operate our website.</p>
       <ul>
         <li><strong>Identity & Contact Data:</strong> Names, email addresses, and phone numbers provided via our inquiry and consultation forms.</li>
         <li><strong>Financial Inquiries:</strong> Details regarding your wealth advisory needs, asset acquisition requests, and investment objectives.</li>
@@ -98,11 +98,12 @@
       </ul>
 
       <h2>3. Purpose of Processing</h2>
-      <p>Your data is processed exclusively to:</p>
+      <p>We use the information listed above for the following purposes.</p>
       <ul>
         <li>Facilitate direct, confidential communications regarding your inquiries.</li>
         <li>Source and secure luxury timepieces or alternative assets on your behalf.</li>
         <li>Provide tailored wealth advisory and strategic planning services.</li>
+        <li>Keep the website secure and functional.</li>
         <li>Comply with applicable legal, anti-money laundering (AML), and regulatory obligations in Cyprus and the European Union.</li>
       </ul>
 
@@ -114,6 +115,13 @@
 
       <h2>6. Contact Us</h2>
       <p>For any inquiries regarding this policy or to exercise your rights, please contact us at <strong>info@chronotomi.com</strong>.</p>
+
+      <section id="cookies" aria-labelledby="cookies-heading">
+        <h2 id="cookies-heading">7. Cookies and Analytics</h2>
+        <p>We set a necessary cookie called <code>chronotomi_consent_v1</code> to remember whether you accept or reject optional analytics. The cookie applies only to the website host that set it and expires after 180 days. If your browser blocks the cookie, we use session storage to remember your choice in the current tab when available.</p>
+        <p>If you accept, we use Vercel Web Analytics to measure how visitors use our website. It records page views and selected interactions, such as successful inquiry submissions and clicks on contact links. Vercel Web Analytics measures usage without cookies.</p>
+        <p>You can reject optional analytics and continue using the website. To change your choice at any time, select <strong>Cookie settings</strong> in the footer.</p>
+      </section>
     </main>
 
     <!-- FOOTER PLACEHOLDER -->
@@ -126,6 +134,7 @@
           <a href="/privacy" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em;">Privacy & Discretion Policy</a>
           <a href="/terms" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em;">Terms of Service</a>
           <a href="/logistics" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em;">Acquisition & Logistics Policy</a>
+          <button type="button" data-cookie-settings>Cookie settings</button>
         </div>
       </div>
       <div class="footer-right" style="position: relative; z-index: 2;">
@@ -145,7 +154,7 @@
         </div>
       </div>
     </footer>
-    <script src="script.js?v=61" defer></script>
+    <script src="script.js?v=62" defer></script>
     <script>
       // Header scroll logic
       const header = document.getElementById('site-header');

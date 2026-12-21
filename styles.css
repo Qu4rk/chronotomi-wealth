@@ -27,6 +27,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background-color: var(--bg);
 }
 
@@ -2576,6 +2577,116 @@ span.text-mask {
 
 @media (max-width: 600px) {
   .site-footer > .seo-footer-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cookie preferences */
+html:has(.cookie-consent[open]) {
+  overflow: hidden;
+}
+
+#cookies {
+  scroll-margin-top: 7rem;
+}
+
+.cookie-consent {
+  width: min(34rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid rgba(229, 176, 92, 0.45);
+  background: #111;
+  color: var(--text);
+  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.7);
+}
+
+.cookie-consent::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.cookie-consent__title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.cookie-consent__title:focus {
+  outline: none;
+}
+
+.cookie-consent__description {
+  margin: 0 0 1rem;
+  color: #d1d1d1;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.cookie-consent__policy {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cookie-consent__actions {
+  display: grid;
+  margin-top: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.cookie-consent__choice {
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(229, 176, 92, 0.75);
+  background: transparent;
+  color: var(--text);
+  font: 500 0.75rem/1.4 var(--font-body);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.cookie-consent__choice:hover {
+  background: rgba(229, 176, 92, 0.12);
+  border-color: var(--gold);
+}
+
+.cookie-consent a:focus-visible,
+.cookie-consent button:focus-visible,
+.site-footer [data-cookie-settings]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.site-footer [data-cookie-settings] {
+  align-self: flex-start;
+  text-align: left;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font: inherit;
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.site-footer [data-cookie-settings]:hover,
+.site-footer [data-cookie-settings]:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 360px) {
+  .cookie-consent__actions {
     grid-template-columns: 1fr;
   }
 }

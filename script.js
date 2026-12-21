@@ -49,7 +49,11 @@ const ANALYTICS_EVENTS = new Set([
 ]);
 
 function trackEvent(name, properties = {}) {
-  if (!ANALYTICS_EVENTS.has(name) || typeof window.va !== "function") return;
+  if (
+    !ANALYTICS_EVENTS.has(name) ||
+    !window.chronotomiConsent?.allowsAnalytics() ||
+    typeof window.va !== "function"
+  ) return;
 
   const safeProperties = Object.fromEntries(
     Object.entries({ landing_path: window.location.pathname, ...properties })
